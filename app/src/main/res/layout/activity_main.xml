@@ -9,19 +9,26 @@
     android:gravity="center"
     tools:context=".MainActivity">
 
+    <!-- Logo -->
     <ImageView
         android:id="@+id/logoImage"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:src="@drawable/img_logo_main_park_locator" />
+        android:layout_height="0dp"
+        android:src="@drawable/img_logo_main_park_locator"
+        android:layout_weight="10"
+        android:layout_margin="30dp"/>
 
     <!-- Start Button -->
     <Button
         android:id="@+id/startButton"
-        android:layout_width="200dp"
-        android:layout_height="wrap_content"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
         android:text="Start"
         android:backgroundTint="@android:color/holo_green_dark"
+        android:textColor="@android:color/white"
+        android:layout_weight="1"
+        android:layout_margin="30dp"
+        android:textSize="20sp"/>
         android:textColor="@android:color/white"
         android:onClick="onClickMap"/>
 </LinearLayout>
