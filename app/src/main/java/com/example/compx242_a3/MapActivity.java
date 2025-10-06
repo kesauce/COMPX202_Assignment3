@@ -1,6 +1,8 @@
 package com.example.compx242_a3;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -21,4 +23,7 @@ public class MapActivity extends AppCompatActivity {
             return insets;
         });
     }
+
+
+
 }

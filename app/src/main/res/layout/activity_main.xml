@@ -22,5 +22,6 @@
         android:layout_height="wrap_content"
         android:text="Start"
         android:backgroundTint="@android:color/holo_green_dark"
-        android:textColor="@android:color/white" />
+        android:textColor="@android:color/white"
+        android:onClick="onClickMap"/>
 </LinearLayout>
