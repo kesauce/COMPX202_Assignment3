@@ -26,7 +26,7 @@ public class MainActivity extends AppCompatActivity {
 
     //starts game activity
     public void onClickMap(View view){
-        Intent intent = new Intent(this, MapActivity.class);
+        Intent intent = new Intent(this, MapsActivity.class);
         startActivity(intent);
     }
 }
