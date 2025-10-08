@@ -28,5 +28,6 @@
         android:textColor="@android:color/white"
         android:layout_weight="1"
         android:layout_margin="30dp"
-        android:textSize="20sp"/>
+        android:textSize="20sp"
+        android:onClick="onClickMap"/>
 </LinearLayout>
