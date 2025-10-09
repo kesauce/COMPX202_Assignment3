@@ -8,9 +8,11 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
 
 import android.Manifest;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.util.Log;
+import android.widget.Toast;
 
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
@@ -81,10 +83,18 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
             if (finePermission && coarsePermissions){
                 //permission granted
                 Log.w(TAG, "permission granted");
+                Toast.makeText(this, "Location permission granted", Toast.LENGTH_SHORT).show();
+                enableUserLocation();
+
             }
             else{
                 //permission not granted
-                Log.w(TAG, "permission not granted");
+                Log.w(TAG, "permission denied");
+                Toast.makeText(this, "Permission denied, returning to main screen", Toast.LENGTH_SHORT).show();
+
+                Intent intent = new Intent(this, MainActivity.class);
+                startActivity(intent);
+                finish();
             }
         });
 
@@ -97,6 +107,12 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
 
 
     private void enableUserLocation(){
+
         Log.w(TAG, "user location enabled");
+
+        // enable user location on the map (checks map and permission first)
+        if (mMap != null && (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED)) {
+            mMap.setMyLocationEnabled(true);
+        }
     }
 }
