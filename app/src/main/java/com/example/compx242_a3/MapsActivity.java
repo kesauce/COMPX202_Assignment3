@@ -20,6 +20,7 @@ import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
+import com.google.android.gms.maps.model.BitmapDescriptorFactory;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.example.compx242_a3.databinding.ActivityMapsBinding;
@@ -73,12 +74,7 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
     public void onMapReady(GoogleMap googleMap) {
         mMap = googleMap;
 
-
-
-        // Add a marker in Sydney and move the camera
-//        LatLng sydney = new LatLng(-34, 151);
-//        mMap.addMarker(new MarkerOptions().position(sydney).title("Marker in Sydney"));
-//        mMap.moveCamera(CameraUpdateFactory.newLatLng(sydney));
+        // Add marker to current location
         getLastLocation();
     }
 
@@ -142,8 +138,8 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
 
     private void updateMap(LatLng coordinates){
         if (coordinates != null){
-            mMap.addMarker(new MarkerOptions().position(coordinates).title("Current location"));
-            mMap.moveCamera(CameraUpdateFactory.newLatLng(coordinates));
+            mMap.addMarker(new MarkerOptions().position(coordinates).title("Current location").icon(BitmapDescriptorFactory.fromResource(R.drawable.img_marker_location_current)));
+            mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(coordinates, 15f));
         }
     }
 }
