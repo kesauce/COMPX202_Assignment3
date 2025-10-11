@@ -81,7 +81,7 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
     private void initializeNewPlacesSDK() {
         // Initialize with new Places API enabled
         if (!Places.isInitialized()) {
-            Places.initializeWithNewPlacesApiEnabled(getApplicationContext(), "YOUR_API_KEY_HERE");
+            Places.initializeWithNewPlacesApiEnabled(getApplicationContext(), "AIzaSyCyTt3ceHnFGON72oU1mf2hiJXbnR_RWlM");
         }
         placesClient = Places.createClient(this);
 
