@@ -1,4 +1,15 @@
 <resources>
     <string name="app_name">COMPX242_A3</string>
     <string name="title_activity_maps">MapsActivity</string>
+
+    <string name="button_start">Start</string>
+
+    <string name="logo_description">The ParkInfo logo, depicting a green pin-style map marker with a tree inside atop a green hill with other trees. Below it is the text ParkInfo</string>
+    <string name="park_image">An image of a park</string>
+
+    <string name="lv_ratings_title">Ratings &amp; Reviews</string>
+    <string name="lv_address_title">Address</string>
+    <string name="lv_hours_title">Opening Hours</string>
+
+    <string name="lv_ratings_text">%f stars (%d reviews)</string>
 </resources>
