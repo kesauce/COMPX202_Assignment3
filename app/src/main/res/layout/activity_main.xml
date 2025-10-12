@@ -15,6 +15,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:src="@drawable/img_logo_main_park_locator"
+        android:contentDescription="@string/logo_description"
         android:layout_weight="10"
         android:layout_margin="30dp"/>
 
@@ -23,7 +24,7 @@
         android:id="@+id/startButton"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:text="Start"
+        android:text="@string/button_start"
         android:backgroundTint="@android:color/holo_green_dark"
         android:textColor="@android:color/white"
         android:layout_weight="1"

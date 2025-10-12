@@ -12,6 +12,7 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:src="@drawable/img_logo_main_park_locator"
+        android:contentDescription="@string/logo_description"
         android:layout_margin="15dp"/>
 
     <!-- Search bar -->
