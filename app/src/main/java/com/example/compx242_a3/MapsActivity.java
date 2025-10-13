@@ -268,6 +268,7 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
             public void onResponse(String response) {
                 try {
                     handleParkResponse(response);
+                    Log.i(TAG, "onResponse: " + response);
                 }
                 catch (JSONException e){
                     Log.e(TAG, "JSON Exception has been thrown");
@@ -292,12 +293,12 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
 
         // Parameters for searching for parks
         String location = searchedLocation.latitude + "," + searchedLocation.longitude;
-        int radius = 5000;
+        int radius = 2000;
         String keyword = "park";
         String key = "AIzaSyCyTt3ceHnFGON72oU1mf2hiJXbnR_RWlM";
 
         // Returning the built request
-        return url + "?location=" + location + "&radius=" + radius + "&keyword=" + keyword + "&key=" + key;
+        return url + "?location=" + location + "&radius="  + radius + "&keyword=" + keyword + "&key=" + key;
     }
 
     private void handleParkResponse(String response) throws JSONException{
@@ -314,7 +315,7 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
 
         // Check if there's no parks nearby
         if(results.length() == 0){
-            Log.e(TAG, "No parks found in the 500km radius");
+            Log.e(TAG, "No parks found in the 2km radius");
 
             return;
         }
@@ -322,16 +323,15 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
         // Add markers for each park
         for (int i = 0; i < results.length(); i++) {
             JSONObject park = results.getJSONObject(i);
+            String parkName = park.getString("name");
+            Log.i(TAG, "parkname: " + parkName);
 
-            // Extract park location
+            // Extract park information
             JSONObject geometry = park.getJSONObject("geometry");
             JSONObject location = geometry.getJSONObject("location");
             double lat = location.getDouble("lat");
             double lng = location.getDouble("lng");
             LatLng parkLatLng = new LatLng(lat, lng);
-
-            // Extract park information
-            String parkName = park.getString("name");
 
             // Create marker for the park
             mMap.addMarker(new MarkerOptions()
