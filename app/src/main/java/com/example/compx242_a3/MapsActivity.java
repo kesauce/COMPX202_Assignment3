@@ -16,6 +16,12 @@ import android.os.Bundle;
 import android.util.Log;
 import android.widget.Toast;
 
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.StringRequest;
+import com.android.volley.toolbox.Volley;
 import com.google.android.gms.common.api.Status;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
@@ -25,6 +31,7 @@ import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.BitmapDescriptorFactory;
 import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.example.compx242_a3.databinding.ActivityMapsBinding;
 import com.google.android.gms.tasks.OnSuccessListener;
@@ -39,6 +46,10 @@ import com.google.android.libraries.places.widget.model.AutocompleteActivityMode
 import com.google.android.libraries.places.api.model.AutocompleteSessionToken;
 //import com.google.android.libraries.places.api.model.TypeFilter;
 
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.util.Arrays;
 import java.util.List;
@@ -192,6 +203,9 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
             // Move camera to the selected place
             mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(latLng, 15f));
 
+            // Find the nearby parks and display them
+            findParks(latLng);
+
             // Show success message
             String message = "Place selected: " + place.getDisplayName();
             Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
@@ -199,6 +213,89 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
             Log.i(TAG, "Place: " + place.getDisplayName() + ", " + place.getFormattedAddress());
         } else {
             Toast.makeText(this, "Place location not available", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void findParks(LatLng searchedLocation){
+        // Create a request queue
+        RequestQueue queue = Volley.newRequestQueue(this);
+
+        // Request a string response from the provided URL
+        StringRequest stringRequest = new StringRequest(Request.Method.GET, createParkRequest(searchedLocation), new Response.Listener<String>() {
+            @Override
+            public void onResponse(String response) {
+                try {
+                    handleParkResponse(response);
+                }
+                catch (JSONException e){
+                    Log.e(TAG, "JSON Exception has been thrown");
+                    Toast.makeText(MapsActivity.this, "Error loading parks data", Toast.LENGTH_SHORT).show();
+                }
+            }
+        }, new Response.ErrorListener(){
+            @Override
+            public void onErrorResponse(VolleyError volleyError) {
+
+            }
+
+        });
+
+        // Add the request to the request queue
+        queue.add(stringRequest);
+
+    }
+
+    private String createParkRequest(LatLng searchedLocation){
+        String url = "https://maps.googleapis.com/maps/api/place/nearbysearch/json";
+
+        // Parameters for searching for parks
+        String location = searchedLocation.latitude + "," + searchedLocation.longitude;
+        int radius = 5000;
+        String keyword = "park";
+        String key = "AIzaSyCyTt3ceHnFGON72oU1mf2hiJXbnR_RWlM";
+
+        // Returning the built request
+        return url + "?location=" + location + "&radius=" + radius + "&keyword=" + keyword + "&key=" + key;
+    }
+
+    private void handleParkResponse(String response) throws JSONException{
+        JSONObject jsonResponse = new JSONObject(response);
+        String status = jsonResponse.getString("status");
+
+        // Check if there's any errors
+        if(!status.equals("OK")){
+            Log.e(TAG, "Place API returned this status: " + status);
+            return;
+        }
+
+        JSONArray results = jsonResponse.getJSONArray("results");
+
+        // Check if there's no parks nearby
+        if(results.length() == 0){
+            Log.e(TAG, "No parks found in the 500km radius");
+
+            return;
+        }
+
+        // Add markers for each park
+        for (int i = 0; i < results.length(); i++) {
+            JSONObject park = results.getJSONObject(i);
+
+            // Extract park location
+            JSONObject geometry = park.getJSONObject("geometry");
+            JSONObject location = geometry.getJSONObject("location");
+            double lat = location.getDouble("lat");
+            double lng = location.getDouble("lng");
+            LatLng parkLatLng = new LatLng(lat, lng);
+
+            // Extract park information
+            String parkName = park.getString("name");
+
+            // Create marker for the park
+            mMap.addMarker(new MarkerOptions()
+                .position(parkLatLng)
+                .title(parkName)
+                .icon(BitmapDescriptorFactory.fromResource(R.drawable.img_marker_location_park)));
         }
     }
 
