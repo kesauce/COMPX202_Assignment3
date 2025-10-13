@@ -100,6 +100,9 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
         sessionToken = AutocompleteSessionToken.newInstance();
     }
 
+
+
+
     private void setupAutocompleteLauncher() {
         placeAutocompleteLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
@@ -109,15 +112,21 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
                         if (data != null) {
                             handlePlaceSelection(data);
                         }
-                    } else if (result.getResultCode() == AutocompleteActivity.RESULT_ERROR) {
+                    }
+                    else if (result.getResultCode() == AutocompleteActivity.RESULT_ERROR) {
                         Intent data = result.getData();
                         Status status = Autocomplete.getStatusFromIntent(data);
                         Log.e(TAG, "Error during autocomplete: " + status.getStatusMessage());
                         Toast.makeText(this, "Place search failed: " + status.getStatusMessage(),
                                 Toast.LENGTH_LONG).show();
-                    } else if (result.getResultCode() == RESULT_CANCELED) {
+                    }
+                    else if (result.getResultCode() == RESULT_CANCELED) {
                         // User canceled the search
                         Log.i(TAG, "User canceled place search");
+
+                        // Clear focus and hide keyboard
+                        androidx.appcompat.widget.SearchView searchView = findViewById(R.id.searchView);
+                        searchView.clearFocus();
                     }
                 });
     }
@@ -130,6 +139,7 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
             public boolean onQueryTextSubmit(String query) {
                 // Launch Places Autocomplete when user submits search
                 launchPlacesAutocomplete();
+                searchView.clearFocus();
                 return true;
             }
 
@@ -153,11 +163,12 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
         });
     }
 
+    //builds the intent to be used to search for the location
     private void launchPlacesAutocomplete() {
         try {
             // Create a new intent builder for Places Autocomplete
             Intent autocompleteIntent = new Autocomplete.IntentBuilder(
-                    AutocompleteActivityMode.OVERLAY,  // Use OVERLAY for full-screen
+                    AutocompleteActivityMode.OVERLAY,
                     Arrays.asList(
                             Place.Field.ID,
                             Place.Field.DISPLAY_NAME,
@@ -212,6 +223,10 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
 
         // Create a new session token for the next request
         sessionToken = AutocompleteSessionToken.newInstance();
+
+        // unfocus the text box
+        androidx.appcompat.widget.SearchView searchView = findViewById(R.id.searchView);
+        searchView.clearFocus();
     }
 
     private void updateMapWithSelectedPlace(Place place) {
