@@ -259,8 +259,9 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
     }
 
     private void findParks(LatLng searchedLocation){
-        // Create a request queue
-        RequestQueue queue = Volley.newRequestQueue(this);
+        // Grab the request queue
+        VolleySingleton volleySingleton = VolleySingleton.getInstance(this);
+        RequestQueue queue = volleySingleton.getRequestQueue();
 
         // Request a string response from the provided URL
         StringRequest stringRequest = new StringRequest(Request.Method.GET, createParkRequest(searchedLocation), new Response.Listener<String>() {
