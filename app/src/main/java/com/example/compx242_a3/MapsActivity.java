@@ -37,7 +37,7 @@ import com.google.android.libraries.places.widget.Autocomplete;
 import com.google.android.libraries.places.widget.AutocompleteActivity;
 import com.google.android.libraries.places.widget.model.AutocompleteActivityMode;
 import com.google.android.libraries.places.api.model.AutocompleteSessionToken;
-import com.google.android.libraries.places.api.model.TypeFilter;
+//import com.google.android.libraries.places.api.model.TypeFilter;
 
 
 import java.util.Arrays;
@@ -149,9 +149,9 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
                     AutocompleteActivityMode.OVERLAY,  // Use OVERLAY for full-screen
                     Arrays.asList(
                             Place.Field.ID,
-                            Place.Field.NAME,
-                            Place.Field.LAT_LNG,
-                            Place.Field.ADDRESS,
+                            Place.Field.DISPLAY_NAME,
+                            Place.Field.LOCATION,
+                            Place.Field.FORMATTED_ADDRESS,
                             Place.Field.TYPES
                     ))
                     .build(this);
@@ -177,7 +177,7 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
     }
 
     private void updateMapWithSelectedPlace(Place place) {
-        LatLng latLng = place.getLatLng();
+        LatLng latLng = place.getLocation();
         if (latLng != null && mMap != null) {
             // Clear existing markers
             mMap.clear();
@@ -185,18 +185,18 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
             // Add marker for selected place
             mMap.addMarker(new MarkerOptions()
                     .position(latLng)
-                    .title(place.getName())
-                    .snippet(place.getAddress())
+                    .title(place.getDisplayName())
+                    .snippet(place.getFormattedAddress())
                     .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED)));
 
             // Move camera to the selected place
             mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(latLng, 15f));
 
             // Show success message
-            String message = "Place selected: " + place.getName();
+            String message = "Place selected: " + place.getDisplayName();
             Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
 
-            Log.i(TAG, "Place: " + place.getName() + ", " + place.getAddress());
+            Log.i(TAG, "Place: " + place.getDisplayName() + ", " + place.getFormattedAddress());
         } else {
             Toast.makeText(this, "Place location not available", Toast.LENGTH_SHORT).show();
         }
@@ -205,10 +205,10 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
     private void fetchPlaceDetails(String placeId) {
         // Specify the fields to request
         List<Place.Field> placeFields = Arrays.asList(
-                Place.Field.NAME,
-                Place.Field.ADDRESS,
-                Place.Field.LAT_LNG,
-                Place.Field.PHONE_NUMBER,
+                Place.Field.DISPLAY_NAME,
+                Place.Field.FORMATTED_ADDRESS,
+                Place.Field.LOCATION,
+                Place.Field.NATIONAL_PHONE_NUMBER,
                 Place.Field.WEBSITE_URI,
                 Place.Field.OPENING_HOURS
         );
@@ -222,7 +222,7 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
         placesClient.fetchPlace(request)
                 .addOnSuccessListener((response) -> {
                     Place detailedPlace = response.getPlace();
-                    Log.i(TAG, "Detailed place info: " + detailedPlace.getName());
+                    Log.i(TAG, "Detailed place info: " + detailedPlace.getDisplayName());
                     // You can use the detailed information here
                     // For example: show phone number, opening hours, etc.
                 })
