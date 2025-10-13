@@ -176,6 +176,33 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
         }
     }
 
+    //    private void fetchPlaceDetails(String placeId) {
+//        // Specify the fields to request
+//        List<Place.Field> placeFields = Arrays.asList(
+//                Place.Field.DISPLAY_NAME,
+//                Place.Field.FORMATTED_ADDRESS,
+//                Place.Field.LOCATION,
+//                Place.Field.NATIONAL_PHONE_NUMBER,
+//                Place.Field.WEBSITE_URI,
+//                Place.Field.OPENING_HOURS
+//        );
+//
+//        // Create fetch request
+//        FetchPlaceRequest request = FetchPlaceRequest.builder(placeId, placeFields)
+//                .setSessionToken(sessionToken)
+//                .build();
+//
+//        // Fetch place details
+//        placesClient.fetchPlace(request)
+//                .addOnSuccessListener((response) -> {
+//                    Place detailedPlace = response.getPlace();
+//                    Log.i(TAG, "Detailed place info: " + detailedPlace.getDisplayName());
+//                })
+//                .addOnFailureListener((exception) -> {
+//                    Log.e(TAG, "Place details fetch failed: " + exception.getMessage());
+//                });
+//    }
+
     private void handlePlaceSelection(Intent data) {
         // Get the selected place
         Place place = Autocomplete.getPlaceFromIntent(data);
