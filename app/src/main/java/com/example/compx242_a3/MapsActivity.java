@@ -187,7 +187,7 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
                     .position(latLng)
                     .title(place.getDisplayName())
                     .snippet(place.getFormattedAddress())
-                    .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED)));
+                    .icon(BitmapDescriptorFactory.fromResource(R.drawable.img_marker_location_searched)));
 
             // Move camera to the selected place
             mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(latLng, 15f));
