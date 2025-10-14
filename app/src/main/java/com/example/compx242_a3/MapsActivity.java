@@ -11,7 +11,6 @@ import androidx.fragment.app.FragmentActivity;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.location.Location;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.Toast;
@@ -21,7 +20,6 @@ import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
 import com.google.android.gms.common.api.Status;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
@@ -34,17 +32,15 @@ import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.example.compx242_a3.databinding.ActivityMapsBinding;
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.libraries.places.api.Places;
 import com.google.android.libraries.places.api.model.Place;
 import com.google.android.libraries.places.api.net.FetchPlaceRequest;
-import com.google.android.libraries.places.api.net.FetchPlaceResponse;
 import com.google.android.libraries.places.api.net.PlacesClient;
 import com.google.android.libraries.places.widget.Autocomplete;
 import com.google.android.libraries.places.widget.AutocompleteActivity;
+import com.google.android.libraries.places.widget.PlaceAutocomplete;
 import com.google.android.libraries.places.widget.model.AutocompleteActivityMode;
 import com.google.android.libraries.places.api.model.AutocompleteSessionToken;
-//import com.google.android.libraries.places.api.model.TypeFilter;
 
 
 import org.json.JSONArray;
@@ -71,7 +67,7 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
         binding = ActivityMapsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // Initialize Places SDK with new API
+        // Initialize Places SDK with API
         initializeNewPlacesSDK();
 
         // Set up the Autocomplete launcher
@@ -81,14 +77,14 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
         setupSearchView();
 
         // Obtain the SupportMapFragment and get notified when the map is ready to be used.
-        SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager()
-                .findFragmentById(R.id.map);
+        SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager().findFragmentById(R.id.map);
         mapFragment.getMapAsync(this);
 
         // Check location permissions
         checkLocationPermissions();
     }
 
+    // Use the current context and api key to initialise the places client
     private void initializeNewPlacesSDK() {
         // Initialize with new Places API enabled
         if (!Places.isInitialized()) {
@@ -102,14 +98,16 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
 
 
 
-
+    //
     private void setupAutocompleteLauncher() {
         placeAutocompleteLauncher = registerForActivityResult(
+                //gets the result from search and put it in an intent
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
                     if (result.getResultCode() == RESULT_OK) {
                         Intent data = result.getData();
                         if (data != null) {
+                            //update place selection on map based on intent
                             handlePlaceSelection(data);
                         }
                     }
@@ -145,7 +143,7 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
 
             @Override
             public boolean onQueryTextChange(String newText) {
-                // You could implement real-time suggestions here
+
                 return false;
             }
         });
@@ -178,6 +176,12 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
                     ))
                     .build(this);
 
+            //non deprecated autocomplete (new)
+//            Intent autocompleteIntent = new PlaceAutocomplete.IntentBuilder()
+//                    .setTypesFilter(Arrays.asList("establishment", "geocode"))
+//                    .setAutocompleteSessionToken(sessionToken)
+//                    .build(this);
+
             // Launch the Autocomplete activity
             placeAutocompleteLauncher.launch(autocompleteIntent);
 
@@ -187,33 +191,7 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
         }
     }
 
-    //    private void fetchPlaceDetails(String placeId) {
-//        // Specify the fields to request
-//        List<Place.Field> placeFields = Arrays.asList(
-//                Place.Field.DISPLAY_NAME,
-//                Place.Field.FORMATTED_ADDRESS,
-//                Place.Field.LOCATION,
-//                Place.Field.NATIONAL_PHONE_NUMBER,
-//                Place.Field.WEBSITE_URI,
-//                Place.Field.OPENING_HOURS
-//        );
-//
-//        // Create fetch request
-//        FetchPlaceRequest request = FetchPlaceRequest.builder(placeId, placeFields)
-//                .setSessionToken(sessionToken)
-//                .build();
-//
-//        // Fetch place details
-//        placesClient.fetchPlace(request)
-//                .addOnSuccessListener((response) -> {
-//                    Place detailedPlace = response.getPlace();
-//                    Log.i(TAG, "Detailed place info: " + detailedPlace.getDisplayName());
-//                })
-//                .addOnFailureListener((exception) -> {
-//                    Log.e(TAG, "Place details fetch failed: " + exception.getMessage());
-//                });
-//    }
-
+    // Gets and updates map with selected place
     private void handlePlaceSelection(Intent data) {
         // Get the selected place
         Place place = Autocomplete.getPlaceFromIntent(data);
@@ -229,7 +207,7 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
         searchView.clearFocus();
     }
 
-    private void updateMapWithSelectedPlace(Place place) {
+    private void updateMapWithSelectedPlace( Place place) {
         LatLng latLng = place.getLocation();
         if (latLng != null && mMap != null) {
             // Clear existing markers
@@ -256,6 +234,10 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
         } else {
             Toast.makeText(this, "Place location not available", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private void handleMarkerClick(){
+
     }
 
     private void findParks(LatLng searchedLocation){
@@ -335,40 +317,14 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
             LatLng parkLatLng = new LatLng(lat, lng);
 
             // Create marker for the park
-            mMap.addMarker(new MarkerOptions()
+            Marker parkMarker = mMap.addMarker(new MarkerOptions()
                 .position(parkLatLng)
                 .title(parkName)
                 .icon(BitmapDescriptorFactory.fromResource(R.drawable.img_marker_location_park)));
+
+            //saves the park object in marker tag
+            parkMarker.setTag(park);
         }
-    }
-
-    private void fetchPlaceDetails(String placeId) {
-        // Specify the fields to request
-        List<Place.Field> placeFields = Arrays.asList(
-                Place.Field.DISPLAY_NAME,
-                Place.Field.FORMATTED_ADDRESS,
-                Place.Field.LOCATION,
-                Place.Field.NATIONAL_PHONE_NUMBER,
-                Place.Field.WEBSITE_URI,
-                Place.Field.OPENING_HOURS
-        );
-
-        // Create fetch request
-        FetchPlaceRequest request = FetchPlaceRequest.builder(placeId, placeFields)
-                .setSessionToken(sessionToken)
-                .build();
-
-        // Fetch place details
-        placesClient.fetchPlace(request)
-                .addOnSuccessListener((response) -> {
-                    Place detailedPlace = response.getPlace();
-                    Log.i(TAG, "Detailed place info: " + detailedPlace.getDisplayName());
-                    // You can use the detailed information here
-                    // For example: show phone number, opening hours, etc.
-                })
-                .addOnFailureListener((exception) -> {
-                    Log.e(TAG, "Place details fetch failed: " + exception.getMessage());
-                });
     }
 
     private void checkLocationPermissions() {
@@ -412,11 +368,49 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
     public void onMapReady(GoogleMap googleMap) {
         mMap = googleMap;
 
+        //checking for permissions
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
                 ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
 
             enableUserLocation();
             getCurrentLocation();
+
+            // Handles when a user clicks a park marker
+            mMap.setOnMarkerClickListener(marker -> {
+                //get the park object that the user clicked on
+                JSONObject parkObject = (JSONObject) marker.getTag();
+
+                if (parkObject != null){
+                    try {
+                        //getting park name and park id from park json obj
+                        String parkName = parkObject.getString("name");
+                        String placeId = parkObject.optString("place_id", "");
+
+                        //gets lat and lng of park
+                        JSONObject geometry = parkObject.getJSONObject("geometry");
+                        JSONObject location = geometry.getJSONObject("location");
+                        double lat = location.getDouble("lat");
+                        double lng = location.getDouble("lng");
+
+                        //converting lat and lng to string for description activity
+                        String latlngString = String.valueOf(lat) + "," + String.valueOf(lng);
+
+                        // Launch DetailActivity with extras details
+                        Intent intent = new Intent(MapsActivity.this, DescriptionActivity.class);
+                        intent.putExtra("park_name", parkName);
+                        intent.putExtra("place_ID", placeId);
+                        intent.putExtra("lat_long", latlngString);
+                        startActivity(intent);
+                    }
+                    catch (JSONException e){
+                        Log.e(TAG, "JSON park data error: " + e.getMessage());
+                        Toast.makeText(this, "Error reading park data JSON", Toast.LENGTH_SHORT).show();
+                    }
+                    return true;
+                }
+
+                return false;
+            });
         }
     }
 
