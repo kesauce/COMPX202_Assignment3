@@ -34,16 +34,14 @@ import java.util.StringJoiner;
 public class DescriptionActivity extends AppCompatActivity {
 
     public static final String TAG = "VolleyQueueTag";
-
     private final VolleySingleton volleyInstance = VolleySingleton.getInstance(this);
-
     private final RequestQueue requestQueue = volleyInstance.getRequestQueue();
 
     private String placeRequestURL = "https://maps.googleapis.com/maps/api/streetview?size=640x400&key=AIzaSyCyTt3ceHnFGON72oU1mf2hiJXbnR_RWlM&location=";
     private String weatherRequestURL = "https://api.weatherapi.com/v1/current.json?key=770cc9681aeb4c21b93113257251210&q=";
     private String placeID;
-    private String parkName;
-
+    private final ArrayList<PlaceData> placeData = new ArrayList<>();
+    private CustomRowAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,26 +54,42 @@ public class DescriptionActivity extends AppCompatActivity {
             return insets;
         });
 
+        //Get intent into
         Intent intent = getIntent();
 
-        //Create API request URLS
+        //Append parameters to API request URLs
         placeRequestURL += intent.getStringExtra("lat_long");
         weatherRequestURL += intent.getStringExtra("lat_long");
 
         placeID = intent.getStringExtra("place_ID");
-        parkName = intent.getStringExtra("park_name");
 
-        getPlaceNameAndImage();
-        getPlaceInfo();
+        //Set park name TextView
+        String parkName = intent.getStringExtra("park_name");
+        TextView tv_parkName = findViewById(R.id.tv_parkName);
+        tv_parkName.setText(parkName);
+
+        //Initialise elements of the list to allow for elements to be placed at the specific indexes
+        //needed to maintain the ListView order regardless of which API call completes first
+        placeData.add(new PlaceData("Address", "", RowType.INFO));
+        placeData.add(new PlaceData("Hours", "", RowType.INFO));
+        placeData.add(new PlaceData("Current Weather", "", RowType.INFO));
+        placeData.add(new PlaceData("Rating & Reviews", -1, -1, RowType.INFO));
+
+        //Set ListView adapter to display park info
+        adapter = new CustomRowAdapter(this, placeData);
+        ListView lv_descriptionList = findViewById(R.id.lv_descriptionList);
+        lv_descriptionList.setAdapter(adapter);
+
+        //Make API requests for park info
+        streetViewRequest();
+        placesRequest();
+        weatherRequest();
     }
 
     //Updates UI with park name and image
-    private void getPlaceNameAndImage() {
-        //Access resources
-        TextView tv_parkName = findViewById(R.id.tv_parkName);
-        ImageView iv_parkImage = findViewById(R.id.iv_parkImage);
+    private void streetViewRequest() {
 
-        tv_parkName.setText(parkName);
+        ImageView iv_parkImage = findViewById(R.id.iv_parkImage);
 
         //Create request for StreetView image
         ImageRequest imageRequest = new ImageRequest(placeRequestURL,
@@ -90,20 +104,7 @@ public class DescriptionActivity extends AppCompatActivity {
         requestQueue.add(imageRequest);
     }
 
-    private void getPlaceInfo() {
-        ArrayList<PlaceData> placeData = new ArrayList<>();
-
-        //Initialise elements of the list to allow for elements to be placed at the specific indexes
-        //needed to maintain the ListView order regardless of which API call completes first
-        placeData.add(new PlaceData("Address", "", RowType.INFO));
-        placeData.add(new PlaceData("Hours", "", RowType.INFO));
-        placeData.add(new PlaceData("Current Weather", "", RowType.INFO));
-        placeData.add(new PlaceData("Rating & Reviews", -1, -1, RowType.INFO));
-
-        CustomRowAdapter adapter = new CustomRowAdapter(this, placeData);
-        ListView lv_descriptionList = findViewById(R.id.lv_descriptionList);
-        lv_descriptionList.setAdapter(adapter);
-
+    private void placesRequest() {
         Places.initializeWithNewPlacesApiEnabled(getApplicationContext(), "AIzaSyCyTt3ceHnFGON72oU1mf2hiJXbnR_RWlM");
         PlacesClient placesClient = Places.createClient(this);
 
@@ -168,7 +169,9 @@ public class DescriptionActivity extends AppCompatActivity {
             placeData.set(1, new PlaceData("Hours", "Opening hours not available", RowType.INFO));
             placeData.set(3, new PlaceData("Rating & Reviews", -1, -1, RowType.INFO));
         });
+    }
 
+    private void weatherRequest () {
         //Make Weather API request
         JsonObjectRequest weatherRequest = new JsonObjectRequest(weatherRequestURL, response -> {
             try {
