@@ -4,6 +4,7 @@ import static android.content.ContentValues.TAG;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
 
@@ -28,6 +29,7 @@ import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.BitmapDescriptorFactory;
 import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.example.compx242_a3.databinding.ActivityMapsBinding;
 import com.google.android.libraries.places.api.Places;
@@ -229,7 +231,7 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
         searchView.clearFocus();
     }
 
-    private void updateMapWithSelectedPlace(@NonNull Place place) {
+    private void updateMapWithSelectedPlace( Place place) {
         LatLng latLng = place.getLocation();
         if (latLng != null && mMap != null) {
             // Clear existing markers
