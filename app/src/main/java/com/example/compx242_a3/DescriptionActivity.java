@@ -9,6 +9,7 @@ import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -18,6 +19,7 @@ import com.android.volley.toolbox.ImageRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.google.android.libraries.places.api.Places;
 import com.google.android.libraries.places.api.model.Place;
+import com.google.android.libraries.places.api.model.Review;
 import com.google.android.libraries.places.api.net.FetchPlaceRequest;
 import com.google.android.libraries.places.api.net.PlacesClient;
 
@@ -37,7 +39,7 @@ public class DescriptionActivity extends AppCompatActivity {
 
     private final RequestQueue requestQueue = volleyInstance.getRequestQueue();
 
-    private String placeRequestURL = "https://maps.googleapis.com/maps/api/streetview?location=";
+    private String placeRequestURL = "https://maps.googleapis.com/maps/api/streetview?size=640x640&key=AIzaSyCyTt3ceHnFGON72oU1mf2hiJXbnR_RWlM&location=";
     private String weatherRequestURL = "http://api.weatherapi.com/v1/current.json?key=770cc9681aeb4c21b93113257251210&q=";
     private String placeID;
     private String parkName;
@@ -57,7 +59,7 @@ public class DescriptionActivity extends AppCompatActivity {
         Intent intent = getIntent();
 
         //Create API request URLS
-        placeRequestURL += intent.getStringExtra("lat_long") + "&size=640x640&key=AIzaSyCyTt3ceHnFGON72oU1mf2hiJXbnR_RWlM";
+        placeRequestURL += intent.getStringExtra("lat_long");
         weatherRequestURL += intent.getStringExtra("lat_long");
 
         placeID = intent.getStringExtra("place_ID");
@@ -77,12 +79,11 @@ public class DescriptionActivity extends AppCompatActivity {
 
         //Create request for StreetView image
         ImageRequest imageRequest = new ImageRequest(placeRequestURL,
+
             iv_parkImage::setImageBitmap, 0, 0,
             ImageView.ScaleType.CENTER_CROP, Bitmap.Config.ARGB_8888,
 
-            volleyError -> {
-                 //TODO: Handle error, e.g. set imageview to indicate no image available
-         });
+            volleyError -> iv_parkImage.setImageDrawable(AppCompatResources.getDrawable(this, R.drawable.img_park_placeholder)));
         imageRequest.setTag(TAG);
 
         //Add the request to the RequestQueue
@@ -92,8 +93,11 @@ public class DescriptionActivity extends AppCompatActivity {
     private void getPlaceInfo() {
         ArrayList<PlaceData> placeData = new ArrayList<>();
 
-        Places.initializeWithNewPlacesApiEnabled(getApplicationContext(), "AIzaSyCyTt3ceHnFGON72oU1mf2hiJXbnR_RWlM");
+        CustomRowAdapter adapter = new CustomRowAdapter(this, placeData);
+        ListView lv_descriptionList = findViewById(R.id.lv_descriptionList);
+        lv_descriptionList.setAdapter(adapter);
 
+        Places.initializeWithNewPlacesApiEnabled(getApplicationContext(), "AIzaSyCyTt3ceHnFGON72oU1mf2hiJXbnR_RWlM");
         PlacesClient placesClient = Places.createClient(this);
 
         List<Place.Field> placeFields = Arrays.asList(
@@ -109,28 +113,56 @@ public class DescriptionActivity extends AppCompatActivity {
         placesClient.fetchPlace(placeRequest).addOnSuccessListener((response) -> {
             Place place = response.getPlace();
 
-            //Populate ListView
-            placeData.add(new PlaceData("Address", place.getFormattedAddress()));
+            //Get Address
+            placeData.add(new PlaceData("Address", place.getFormattedAddress(), RowType.INFO));
 
+            //Get Opening Hours
             if (place.getCurrentOpeningHours() != null) {
                 List<String> hoursList = place.getCurrentOpeningHours().getWeekdayText();
                 StringJoiner sj = new StringJoiner("\n");
                 for (String s: hoursList) {
                     sj.add(s);
                 }
-                placeData.add(new PlaceData("Hours", sj.toString()));
+                placeData.add(new PlaceData("Hours", sj.toString(), RowType.INFO));
             }
             else {
-                placeData.add(new PlaceData("Hours", "Opening hours not available"));
+                placeData.add(new PlaceData("Hours", "Opening hours not available", RowType.INFO));
             }
 
-            placeData.add(new PlaceData("Rating & Reviews", place.getRating(), place.getUserRatingCount()));
+            //Get Ratings
+            if (place.getRating() == null || place.getUserRatingCount() == null) {
+                placeData.add(new PlaceData("Rating & Reviews", -1, -1, RowType.RATING));
+            }
+            else {
+                placeData.add(new PlaceData("Rating & Reviews", place.getRating(), place.getUserRatingCount(), RowType.RATING));
+            }
 
-            //TODO: Handle reviews
+            //Get Reviews
+            List<Review> reviews = place.getReviews();
 
+            if (reviews == null) {
+                placeData.add(new PlaceData("No reviews available!", "", RowType.REVIEW));
+            }
+            else {
+                for (Review r : reviews) {
+                    Double rating = r.getRating();
+                    String review = "\"" + r.getText() + "\"";
+                    String author = r.getAuthorAttribution().getName();
+
+                    String title = author + "(" + rating + ")";
+
+                    placeData.add(new PlaceData(title, review, RowType.REVIEW));
+                }
+            }
+
+            //Notify adapter to update ListView
+            adapter.notifyDataSetChanged();
 
         }).addOnFailureListener((exception) -> {
-            //TODO: Handle error, i.e. set list view to display error
+            //Set default error messages for the ListView
+            placeData.add(new PlaceData("Address", "Address could not be retrieved", RowType.INFO));
+            placeData.add(new PlaceData("Hours", "Opening hours not available", RowType.INFO));
+            placeData.add(new PlaceData("Rating & Reviews", -1, -1, RowType.INFO));
         });
 
         //Make Weather API request
@@ -142,18 +174,15 @@ public class DescriptionActivity extends AppCompatActivity {
 
                 String weather = "Temperature: " + temperature + ", " + condition;
 
-                placeData.add(2, new PlaceData("Current Weather", weather));
+                placeData.add(2, new PlaceData("Current Weather", weather, RowType.INFO));
+
+                //Notify adapter to update ListView
+                adapter.notifyDataSetChanged();
             } catch (JSONException e) {
                 throw new RuntimeException(e);
             }
-        }, volleyError -> {
-            //TODO: handle error
-        });
+        },  volleyError -> placeData.add(2, new PlaceData("Current Weather", "Weather data could not be retrieved!", RowType.INFO)));
 
         requestQueue.add(weatherRequest);
-
-        CustomRowAdapter adapter = new CustomRowAdapter(this, placeData);
-        ListView lv_descriptionList = findViewById(R.id.lv_descriptionList);
-        lv_descriptionList.setAdapter(adapter);
     }
 }

@@ -22,7 +22,8 @@
         android:id="@+id/ll_rating"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="2">
+        android:layout_weight="2"
+        android:visibility="gone">
 
         <RatingBar
             android:id="@+id/rb_rating"
@@ -30,7 +31,7 @@
             android:layout_height="match_parent"
             android:isIndicator="true"
             android:numStars="5"
-            android:stepSize="0.5" />
+            android:stepSize="0.1" />
 
         <TextView
             android:id="@+id/tv_rating"

@@ -12,4 +12,5 @@
     <string name="lv_hours_title">Opening Hours</string>
 
     <string name="lv_ratings_text">%f stars (%d reviews)</string>
+    <string name="lv_ratings_not_available">No rating or review data could be found!</string>
 </resources>
