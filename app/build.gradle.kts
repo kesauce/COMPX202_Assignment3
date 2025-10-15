@@ -44,6 +44,8 @@ dependencies {
     implementation(libs.volley)
     implementation(libs.play.services.location)
     implementation(libs.places)
+    implementation(libs.core)
+    implementation(libs.androidx.junit)
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
