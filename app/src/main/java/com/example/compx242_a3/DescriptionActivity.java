@@ -37,8 +37,8 @@ public class DescriptionActivity extends AppCompatActivity {
     private final VolleySingleton volleyInstance = VolleySingleton.getInstance(this);
     private final RequestQueue requestQueue = volleyInstance.getRequestQueue();
 
-    private String placeRequestURL = "https://maps.googleapis.com/maps/api/streetview?size=640x400&key=AIzaSyCyTt3ceHnFGON72oU1mf2hiJXbnR_RWlM&location=";
-    private String weatherRequestURL = "https://api.weatherapi.com/v1/current.json?key=770cc9681aeb4c21b93113257251210&q=";
+    private String placeRequestURL = "https://maps.googleapis.com/maps/api/streetview?size=640x400&key=" + BuildConfig.WEATHER_API_KEY + "&location=";
+    private String weatherRequestURL = "https://api.weatherapi.com/v1/current.json?key=" + BuildConfig.WEATHER_API_KEY + "&q=";
     private String placeID;
     private final ArrayList<PlaceData> placeData = new ArrayList<>();
     private CustomRowAdapter adapter;
@@ -69,7 +69,9 @@ public class DescriptionActivity extends AppCompatActivity {
         tv_parkName.setText(parkName);
 
         //Initialise elements of the list to allow for elements to be placed at the specific indexes
-        //needed to maintain the ListView order regardless of which API call completes first
+        //needed to maintain the ListView order regardless of which API call completes first.
+        //Entries cannot be initialised to null as they still need to be accessed for use in the
+        //ListView.
         placeData.add(new PlaceData("Address", "", RowType.INFO));
         placeData.add(new PlaceData("Hours", "", RowType.INFO));
         placeData.add(new PlaceData("Current Weather", "", RowType.INFO));
@@ -88,7 +90,6 @@ public class DescriptionActivity extends AppCompatActivity {
 
     //Updates UI with park name and image
     private void streetViewRequest() {
-
         ImageView iv_parkImage = findViewById(R.id.iv_parkImage);
 
         //Create request for StreetView image

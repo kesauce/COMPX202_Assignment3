@@ -62,7 +62,6 @@ public class CustomRowAdapter extends ArrayAdapter<PlaceData> {
                 tv_rating.setText(String.format(context.getString(R.string.lv_ratings_text), placeData.rating, placeData.ratingCount));
             }
             else {
-                ll_rating.setVisibility(View.GONE);
                 tv_data.setText(R.string.lv_ratings_not_available);
             }
         } else if (placeData.type == RowType.REVIEW) {
