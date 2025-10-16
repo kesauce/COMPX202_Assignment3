@@ -447,4 +447,9 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
 
         mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(coordinates, 15f));
     }
+
+    // Return methods for testing
+    public GoogleMap getmMap(){
+        return mMap;
+    }
 }
