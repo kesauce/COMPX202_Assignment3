@@ -51,6 +51,7 @@ public class MainActivityButtonTest {
         materialButton.perform(click());
     }
 
+    @Test
     //checks to see if the map fragment is displayed
     public void mainActivityButtonGoesToMapsActivity(){
         //click start button
