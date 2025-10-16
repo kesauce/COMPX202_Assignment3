@@ -6,6 +6,7 @@ plugins {
 android {
     namespace = "com.example.compx242_a3"
     compileSdk = 36
+    buildFeatures.buildConfig = true
 
     defaultConfig {
         applicationId = "com.example.compx242_a3"
