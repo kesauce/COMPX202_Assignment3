@@ -82,7 +82,7 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
     private void initializeNewPlacesSDK() {
         // Initialize with new Places API enabled
         if (!Places.isInitialized()) {
-            Places.initializeWithNewPlacesApiEnabled(getApplicationContext(), "AIzaSyCyTt3ceHnFGON72oU1mf2hiJXbnR_RWlM");
+            Places.initializeWithNewPlacesApiEnabled(getApplicationContext(), BuildConfig.PLACES_API_KEY);
         }
 
         // Create initial session token
@@ -261,7 +261,7 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
         String location = searchedLocation.latitude + "," + searchedLocation.longitude;
         int radius = 2000;
         String keyword = "park";
-        String key = "AIzaSyCyTt3ceHnFGON72oU1mf2hiJXbnR_RWlM";
+        String key = BuildConfig.PLACES_API_KEY;
 
         // Returning the built request
         return url + "?location=" + location + "&radius="  + radius + "&keyword=" + keyword + "&key=" + key;
