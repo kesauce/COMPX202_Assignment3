@@ -4,7 +4,6 @@ import static android.content.ContentValues.TAG;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
 
@@ -34,11 +33,8 @@ import com.google.android.gms.maps.model.MarkerOptions;
 import com.example.compx242_a3.databinding.ActivityMapsBinding;
 import com.google.android.libraries.places.api.Places;
 import com.google.android.libraries.places.api.model.Place;
-import com.google.android.libraries.places.api.net.FetchPlaceRequest;
-import com.google.android.libraries.places.api.net.PlacesClient;
 import com.google.android.libraries.places.widget.Autocomplete;
 import com.google.android.libraries.places.widget.AutocompleteActivity;
-import com.google.android.libraries.places.widget.PlaceAutocomplete;
 import com.google.android.libraries.places.widget.model.AutocompleteActivityMode;
 import com.google.android.libraries.places.api.model.AutocompleteSessionToken;
 
@@ -48,14 +44,10 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.Arrays;
-import java.util.List;
 
 public class MapsActivity extends FragmentActivity implements OnMapReadyCallback {
 
     private GoogleMap mMap;
-    private ActivityMapsBinding binding;
-    private FusedLocationProviderClient fusedLocationClient;
-    private PlacesClient placesClient;
     private AutocompleteSessionToken sessionToken;
 
     // Activity result launcher for Places Autocomplete
@@ -64,7 +56,7 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        binding = ActivityMapsBinding.inflate(getLayoutInflater());
+        ActivityMapsBinding binding = ActivityMapsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
         // Initialize Places SDK with API
@@ -78,7 +70,9 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
 
         // Obtain the SupportMapFragment and get notified when the map is ready to be used.
         SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager().findFragmentById(R.id.map);
-        mapFragment.getMapAsync(this);
+        if (mapFragment != null){
+            mapFragment.getMapAsync(this);
+        }
 
         // Check location permissions
         checkLocationPermissions();
@@ -90,15 +84,11 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
         if (!Places.isInitialized()) {
             Places.initializeWithNewPlacesApiEnabled(getApplicationContext(), "AIzaSyCyTt3ceHnFGON72oU1mf2hiJXbnR_RWlM");
         }
-        placesClient = Places.createClient(this);
 
         // Create initial session token
         sessionToken = AutocompleteSessionToken.newInstance();
     }
 
-
-
-    //
     private void setupAutocompleteLauncher() {
         placeAutocompleteLauncher = registerForActivityResult(
                 //gets the result from search and put it in an intent
@@ -113,10 +103,12 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
                     }
                     else if (result.getResultCode() == AutocompleteActivity.RESULT_ERROR) {
                         Intent data = result.getData();
-                        Status status = Autocomplete.getStatusFromIntent(data);
-                        Log.e(TAG, "Error during autocomplete: " + status.getStatusMessage());
-                        Toast.makeText(this, "Place search failed: " + status.getStatusMessage(),
-                                Toast.LENGTH_LONG).show();
+                        if (data != null){
+                            Status status = Autocomplete.getStatusFromIntent(data);
+                            Log.e(TAG, "Error during autocomplete: " + status.getStatusMessage());
+                            Toast.makeText(this, "Place search failed: " + status.getStatusMessage(),
+                                    Toast.LENGTH_LONG).show();
+                        }
                     }
                     else if (result.getResultCode() == RESULT_CANCELED) {
                         // User canceled the search
@@ -176,11 +168,6 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
                     ))
                     .build(this);
 
-            //non deprecated autocomplete (new)
-//            Intent autocompleteIntent = new PlaceAutocomplete.IntentBuilder()
-//                    .setTypesFilter(Arrays.asList("establishment", "geocode"))
-//                    .setAutocompleteSessionToken(sessionToken)
-//                    .build(this);
 
             // Launch the Autocomplete activity
             placeAutocompleteLauncher.launch(autocompleteIntent);
@@ -236,10 +223,6 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
         }
     }
 
-    private void handleMarkerClick(){
-
-    }
-
     private void findParks(LatLng searchedLocation){
         // Grab the request queue
         VolleySingleton volleySingleton = VolleySingleton.getInstance(this);
@@ -261,7 +244,7 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
         }, new Response.ErrorListener(){
             @Override
             public void onErrorResponse(VolleyError volleyError) {
-
+                Log.e(TAG, "onErrorResponse: " + volleyError);
             }
 
         });
@@ -343,8 +326,9 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
         ActivityResultLauncher<String[]> permissionLauncher =
                 registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
 
-                    boolean finePermission = result.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false);
-                    boolean coarsePermission = result.getOrDefault(Manifest.permission.ACCESS_COARSE_LOCATION, false);
+                    // Prevents null pointer exception
+                    boolean finePermission = Boolean.TRUE.equals(result.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false));
+                    boolean coarsePermission = Boolean.TRUE.equals(result.getOrDefault(Manifest.permission.ACCESS_COARSE_LOCATION, false));
 
                     if (finePermission && coarsePermission) {
                         Log.w(TAG, "Location permission granted");
@@ -425,7 +409,7 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
     }
 
     private void getCurrentLocation() {
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+        FusedLocationProviderClient fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
                 ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
